@@ -2,6 +2,7 @@
 
 > **Fast, zero-dependency RTL & BiDi linter and auto-fixer** for Tailwind CSS, React, Next.js, Vue, Svelte, and CSS Logical Properties.
 
+[![npm version](https://img.shields.io/npm/v/bidi-guard.svg)](https://www.npmjs.com/package/bidi-guard)
 [![CI](https://github.com/sabdo-cr7/bidi-guard/actions/workflows/ci.yml/badge.svg)](https://github.com/sabdo-cr7/bidi-guard/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Node.js >= 18](https://img.shields.io/badge/node-%3E%3D18.0.0-brightgreen.svg)](https://nodejs.org)

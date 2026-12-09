@@ -23,7 +23,7 @@
   "author": "Sofiane Abdelouahab <sabdo-cr7@users.noreply.github.com> (https://github.com/sabdo-cr7)",
   "repository": {
     "type": "git",
-    "url": "https://github.com/sabdo-cr7/bidi-guard.git"
+    "url": "git+https://github.com/sabdo-cr7/bidi-guard.git"
   },
   "homepage": "https://github.com/sabdo-cr7/bidi-guard#readme",
   "bugs": {
@@ -40,7 +40,7 @@
     }
   },
   "bin": {
-    "bidi-guard": "./dist/cli.js"
+    "bidi-guard": "dist/cli.js"
   },
   "files": [
     "dist",
