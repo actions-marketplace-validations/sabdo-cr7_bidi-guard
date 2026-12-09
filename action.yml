@@ -1,0 +1,32 @@
+name: "bidi-guard RTL & BiDi Linter"
+description: "Scan Tailwind CSS, React, Next.js, Vue, and CSS files for RTL/BiDi layout bugs and physical properties."
+author: "Sofiane Abdelouahab (sabdo-cr7)"
+branding:
+  icon: "shield"
+  color: "blue"
+
+inputs:
+  path:
+    description: "Directory or file path to scan"
+    required: false
+    default: "."
+  strict:
+    description: "Fail the workflow if any BiDi error is found"
+    required: false
+    default: "true"
+  format:
+    description: "Output format (pretty | json | sarif)"
+    required: false
+    default: "pretty"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Run bidi-guard
+      shell: bash
+      run: |
+        STRICT_FLAG=""
+        if [ "${{ inputs.strict }}" = "true" ]; then
+          STRICT_FLAG="--strict"
+        fi
+        npx --yes bidi-guard scan "${{ inputs.path }}" --format="${{ inputs.format }}" $STRICT_FLAG

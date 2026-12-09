@@ -1,0 +1,66 @@
+{
+  "name": "bidi-guard",
+  "version": "1.0.0",
+  "description": "Fast, zero-dependency RTL & BiDi linter and auto-fixer for Tailwind CSS, React, Next.js, Vue, and CSS Logical Properties.",
+  "keywords": [
+    "rtl",
+    "bidi",
+    "arabic",
+    "hebrew",
+    "persian",
+    "tailwindcss",
+    "css-logical-properties",
+    "linter",
+    "cli",
+    "i18n",
+    "l10n",
+    "accessibility",
+    "react",
+    "nextjs",
+    "vue",
+    "github-action"
+  ],
+  "author": "Sofiane Abdelouahab <sabdo-cr7@users.noreply.github.com> (https://github.com/sabdo-cr7)",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sabdo-cr7/bidi-guard.git"
+  },
+  "homepage": "https://github.com/sabdo-cr7/bidi-guard#readme",
+  "bugs": {
+    "url": "https://github.com/sabdo-cr7/bidi-guard/issues"
+  },
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "bin": {
+    "bidi-guard": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "tsc --noEmit",
+    "dev": "tsc --watch",
+    "prepublishOnly": "npm run build && npm test"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.7.0",
+    "vitest": "^2.1.0"
+  }
+}
