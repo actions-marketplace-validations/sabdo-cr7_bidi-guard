@@ -3,14 +3,26 @@
 > **Fast, zero-dependency RTL & BiDi linter and auto-fixer** for Tailwind CSS, React, Next.js, Vue, Svelte, and CSS Logical Properties.
 
 [![npm version](https://img.shields.io/npm/v/bidi-guard.svg)](https://www.npmjs.com/package/bidi-guard)
+[![npm downloads](https://img.shields.io/npm/dm/bidi-guard.svg)](https://www.npmjs.com/package/bidi-guard)
+[![GitHub Marketplace](https://img.shields.io/badge/Marketplace-GitHub%20Action-blue?logo=github-actions)](https://github.com/marketplace/actions/bidi-guard-rtl-bidi-linter)
 [![CI](https://github.com/sabdo-cr7/bidi-guard/actions/workflows/ci.yml/badge.svg)](https://github.com/sabdo-cr7/bidi-guard/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
-[![Node.js >= 18](https://img.shields.io/badge/node-%3E%3D18.0.0-brightgreen.svg)](https://nodejs.org)
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-0-success.svg)](#)
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/sabdo-cr7/bidi-guard/main/assets/preview.svg" alt="bidi-guard CLI terminal preview" width="840" />
+</p>
 
 Building multilingual apps for **Arabic, Hebrew, Persian, and Urdu** users is notoriously error-prone: a single `ml-4`, `text-left`, `border-r`, unmirrored `<ChevronLeft />`, or `<input type="tel" />` without `dir="ltr"` silently breaks RTL layouts in production.
 
-**`bidi-guard`** scans your entire codebase in milliseconds, scores your **BiDi Health (0–100)**, and **auto-fixes** physical Tailwind & CSS utilities into modern CSS Logical Properties.
+**`bidi-guard`** scans your entire codebase in milliseconds (**~150 files in ~550ms**), scores your **BiDi Health (0–100)**, and **auto-fixes** physical Tailwind & CSS utilities into modern CSS Logical Properties.
+
+### Smart False-Positive Prevention (`v1.1+`)
+Unlike naive find-and-replace scripts, `bidi-guard` understands real-world JSX/TSX patterns:
+- **RTL-Scoped Utilities:** Automatically skips `rtl:ml-4` and `ltr:text-left`.
+- **Intentional Conditionals:** Automatically skips explicit RTL ternaries like `isRTL ? "text-right" : "text-left"` or `dir === "rtl" ? "pr-4" : "pl-4"`.
+- **Symmetric Pairs & Centering:** Automatically ignores symmetric classes (`left-0 right-0`, `pl-4 pr-4`, `rounded-tl-xl rounded-tr-xl`, `left-1/2 -translate-x-1/2`) while still catching asymmetric ones (`pl-8 pr-9`).
+- **Safe Template Literals:** Cleanly parses `` `${...}` `` expressions without touching quotes or braces.
 
 ---
 
@@ -107,6 +119,8 @@ Create an optional `.bidiguardrc.json` in your project root:
 
 ## GitHub Actions Integration
 
+Use the official [GitHub Marketplace Action](https://github.com/marketplace/actions/bidi-guard-rtl-bidi-linter):
+
 ```yaml
 name: RTL & BiDi Check
 on: [push, pull_request]
@@ -116,10 +130,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: sabdo-cr7/bidi-guard@v1.1.0
         with:
-          node-version: 20
-      - run: npx bidi-guard scan ./src --strict
+          path: ./src
+          strict: "true"
 ```
 
 ---
