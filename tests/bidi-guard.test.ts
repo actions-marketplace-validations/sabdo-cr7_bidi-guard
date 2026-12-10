@@ -80,6 +80,60 @@ export function Card() {
     expect(scanContent("Form.tsx", bad, DEFAULT_CONFIG).some((i) => i.ruleId === "bidi-isolated-input")).toBe(true);
     expect(scanContent("Form.tsx", good, DEFAULT_CONFIG).some((i) => i.ruleId === "bidi-isolated-input")).toBe(false);
   });
+
+  it("handles template literals cleanly without capturing quotes or braces", () => {
+    const source = `
+export function Field({ isRTL, active }: { isRTL: boolean; active: boolean }) {
+  return (
+    <input
+      className={\`w-full ml-4 \${isRTL ? "text-right pr-10" : "text-left pl-10"} \${active ? "mr-2" : "mr-1"}\`}
+    />
+  );
+}
+`;
+    const issues = scanContent("Field.tsx", source, DEFAULT_CONFIG);
+    const matches = issues.map((i) => i.match);
+    expect(matches).toEqual(["ml-4", "mr-2", "mr-1"]);
+
+    const { fixedContent, fixedCount } = applyFixesToContent(source, issues);
+    expect(fixedCount).toBe(3);
+    expect(fixedContent).toContain('w-full ms-4 ${isRTL ? "text-right pr-10" : "text-left pl-10"} ${active ? "me-2" : "me-1"}');
+  });
+
+  it("skips intentional RTL/LTR ternaries and logical-AND branches", () => {
+    const source = `
+export function Row({ isRTL, dir, language }: { isRTL: boolean; dir: string; language: string }) {
+  return (
+    <div className={isRTL ? "text-right pr-4" : "text-left pl-4"}>
+      <span className={cn("flex", dir === "rtl" ? "mr-2" : "ml-2", language === "ar" && "border-r")}>Hi</span>
+    </div>
+  );
+}
+`;
+    const issues = scanContent("Row.tsx", source, DEFAULT_CONFIG);
+    expect(issues.length).toBe(0);
+  });
+
+  it("skips symmetric pairs and horizontal centering while flagging asymmetric utilities", () => {
+    const source = `
+export function Box() {
+  return (
+    <div className="absolute left-0 right-0 pl-10 pr-10 rounded-tl-xl rounded-tr-xl">
+      <div className="fixed left-1/2 -translate-x-1/2" />
+      <div className="pl-8 pr-9" />
+    </div>
+  );
+}
+`;
+    const issues = scanContent("Box.tsx", source, DEFAULT_CONFIG);
+    expect(issues.map((i) => i.match)).toEqual(["pl-8", "pr-9"]);
+  });
+
+  it("rejects malformed tokens with quotes or braces in convertTailwindToken", () => {
+    expect(convertTailwindToken('pr-10"')).toBeNull();
+    expect(convertTailwindToken('pl-10"}')).toBeNull();
+    expect(convertTailwindToken('ml-4)')).toBeNull();
+  });
 });
 
 describe("bidi-guard — CSS physical properties and SARIF output", () => {

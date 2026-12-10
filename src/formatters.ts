@@ -92,7 +92,7 @@ export function formatSarif(summary: ScanSummary, cwd: string = process.cwd()): 
         tool: {
           driver: {
             name: "bidi-guard",
-            version: "1.0.0",
+            version: "1.1.0",
             informationUri: "https://github.com/sabdo-cr7/bidi-guard",
             rules: [
               {
