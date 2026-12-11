@@ -134,6 +134,89 @@ export function Box() {
     expect(convertTailwindToken('pl-10"}')).toBeNull();
     expect(convertTailwindToken('ml-4)')).toBeNull();
   });
+
+  it("detects and auto-fixes multi-line nested cva() variant classes", () => {
+    const source = `
+const buttonVariants = cva("inline-flex items-center", {
+  variants: {
+    size: {
+      sm: "pl-3 pr-2",
+      lg: "ml-[13px] text-left",
+    },
+  },
+});
+`;
+    const issues = scanContent("Button.tsx", source, DEFAULT_CONFIG);
+    expect(issues.map((i) => i.match)).toEqual(["pl-3", "pr-2", "ml-[13px]", "text-left"]);
+    const { fixedContent } = applyFixesToContent(source, issues);
+    expect(fixedContent).toContain('sm: "ps-3 pe-2"');
+    expect(fixedContent).toContain('lg: "ms-[13px] text-start"');
+  });
+
+  it("auto-fixes isolated inputs for tel, numeric inputMode, and OTP autoComplete", () => {
+    const source = `
+export function Form() {
+  return (
+    <>
+      <input type="tel" placeholder="+213" />
+      <input inputMode="numeric" placeholder="123456" />
+      <input autoComplete="one-time-code" />
+    </>
+  );
+}
+`;
+    const issues = scanContent("Form.tsx", source, DEFAULT_CONFIG).filter(
+      (i) => i.ruleId === "bidi-isolated-input"
+    );
+    expect(issues.length).toBe(3);
+
+    const { fixedContent, fixedCount } = applyFixesToContent(source, issues);
+    expect(fixedCount).toBe(3);
+    expect(fixedContent).toContain('<input dir="ltr" type="tel"');
+    expect(fixedContent).toContain('<input dir="ltr" inputMode="numeric"');
+    expect(fixedContent).toContain('<input dir="ltr" autoComplete="one-time-code"');
+  });
+
+  it("detects and auto-fixes physical React inline style properties", () => {
+    const source = `<div style={{ marginLeft: 16, paddingRight: "12px", textAlign: "left", borderTopLeftRadius: 8 }} />`;
+    const issues = scanContent("Inline.tsx", source, DEFAULT_CONFIG);
+    expect(issues.length).toBe(4);
+    const { fixedContent } = applyFixesToContent(source, issues);
+    expect(fixedContent).toBe(
+      `<div style={{ marginInlineStart: 16, paddingInlineEnd: "12px", textAlign: "start", borderStartStartRadius: 8 }} />`
+    );
+  });
+
+  it("flags positive Tailwind letter-spacing that breaks cursive Arabic text", () => {
+    const bad = `<h2 className="uppercase tracking-wider">Title</h2>`;
+    const good = `<h2 className="uppercase tracking-wider rtl:tracking-normal">Title</h2>`;
+    const scoped = `<h2 className="ltr:tracking-widest">Title</h2>`;
+
+    const badIssues = scanContent("Heading.tsx", bad, DEFAULT_CONFIG);
+    expect(badIssues.some((i) => i.ruleId === "bidi-arabic-letter-spacing")).toBe(true);
+    const { fixedContent } = applyFixesToContent(bad, badIssues);
+    expect(fixedContent).toBe(good);
+
+    expect(scanContent("Heading.tsx", good, DEFAULT_CONFIG).length).toBe(0);
+    expect(scanContent("Heading.tsx", scoped, DEFAULT_CONFIG).length).toBe(0);
+  });
+
+  it("warns on over-mirrored universal icons like Play and Check", () => {
+    const bad = `<Play className="w-4 h-4 rtl:rotate-180" />`;
+    const good = `<Play className="w-4 h-4" />`;
+    expect(
+      scanContent("Player.tsx", bad, DEFAULT_CONFIG).some((i) => i.ruleId === "bidi-over-mirrored-icon")
+    ).toBe(true);
+    expect(scanContent("Player.tsx", good, DEFAULT_CONFIG).length).toBe(0);
+  });
+
+  it("detects and removes invisible Unicode Trojan Source BiDi control characters", () => {
+    const poisoned = `const role = "user\u202E";`;
+    const issues = scanContent("auth.ts", poisoned, DEFAULT_CONFIG);
+    expect(issues.some((i) => i.ruleId === "bidi-trojan-source")).toBe(true);
+    const { fixedContent } = applyFixesToContent(poisoned, issues);
+    expect(fixedContent).toBe(`const role = "user";`);
+  });
 });
 
 describe("bidi-guard — CSS physical properties and SARIF output", () => {

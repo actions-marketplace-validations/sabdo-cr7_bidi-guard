@@ -9,8 +9,11 @@ import {
 } from "./types.js";
 import { scanTailwindClasses } from "./rules/tailwind.js";
 import { scanCssPhysicalProperties } from "./rules/css.js";
-import { scanDirectionalIcons } from "./rules/directional-icons.js";
+import { scanDirectionalIcons, scanOverMirroredIcons } from "./rules/directional-icons.js";
 import { scanIsolatedInputs } from "./rules/isolated-data.js";
+import { scanJsxInlineStyles } from "./rules/inline-styles.js";
+import { scanArabicLetterSpacing } from "./rules/typography.js";
+import { scanTrojanSource } from "./rules/trojan-source.js";
 
 const MARKUP_EXTS = new Set([".tsx", ".jsx", ".ts", ".js", ".vue", ".svelte", ".html"]);
 const STYLE_EXTS = new Set([".css", ".scss", ".sass", ".less"]);
@@ -81,10 +84,21 @@ export function scanContent(
   const ext = path.extname(filePath).toLowerCase();
   const issues: BiDiIssue[] = [];
 
+  if (config.rules["bidi-trojan-source"] !== "off") {
+    issues.push(
+      ...scanTrojanSource(filePath, content, config.rules["bidi-trojan-source"])
+    );
+  }
+
   if (MARKUP_EXTS.has(ext)) {
     if (config.rules["tailwind-physical-class"] !== "off") {
       issues.push(
         ...scanTailwindClasses(filePath, content, config.rules["tailwind-physical-class"])
+      );
+    }
+    if (config.rules["jsx-inline-physical-style"] !== "off") {
+      issues.push(
+        ...scanJsxInlineStyles(filePath, content, config.rules["jsx-inline-physical-style"])
       );
     }
     if (config.rules["bidi-directional-icon"] !== "off") {
@@ -92,9 +106,19 @@ export function scanContent(
         ...scanDirectionalIcons(filePath, content, config.rules["bidi-directional-icon"])
       );
     }
+    if (config.rules["bidi-over-mirrored-icon"] !== "off") {
+      issues.push(
+        ...scanOverMirroredIcons(filePath, content, config.rules["bidi-over-mirrored-icon"])
+      );
+    }
     if (config.rules["bidi-isolated-input"] !== "off") {
       issues.push(
         ...scanIsolatedInputs(filePath, content, config.rules["bidi-isolated-input"])
+      );
+    }
+    if (config.rules["bidi-arabic-letter-spacing"] !== "off") {
+      issues.push(
+        ...scanArabicLetterSpacing(filePath, content, config.rules["bidi-arabic-letter-spacing"])
       );
     }
   }

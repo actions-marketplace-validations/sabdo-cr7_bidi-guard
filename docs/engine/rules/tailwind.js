@@ -138,12 +138,41 @@ function isLineDisabled(lines, lineNumber) {
         prev.includes("bidi-guard-disable-next-line"));
 }
 /**
- * Checks whether a string literal appears in a class-like context (className, class, cn, clsx, cva, twMerge).
+ * Checks whether a string literal appears in a class-like context:
+ * - `className="..."`, `class="..."`, `className={...}`
+ * - Single-line or deeply nested multi-line `cn(...)`, `clsx(...)`, `classNames(...)`, `twMerge(...)`, `cva(...)`
  */
 function isClassContext(content, literalStart) {
-    const lookbackStart = Math.max(0, literalStart - 160);
-    const before = content.slice(lookbackStart, literalStart);
-    return /(?:className|class)\s*=\s*(?:\{[^}]*)?$|(?:cn|clsx|classNames|twMerge|cva)\s*\([^)]*$/.test(before);
+    const fastStart = Math.max(0, literalStart - 160);
+    const fastBefore = content.slice(fastStart, literalStart);
+    if (/(?:className|class)\s*=\s*(?:\{[^}]*)?$/.test(fastBefore)) {
+        return true;
+    }
+    // Balanced-paren walk backwards (up to 1500 chars) to support multi-line cva() / cn() variant objects
+    const scanLimit = Math.max(0, literalStart - 1500);
+    let parenDepth = 0;
+    for (let i = literalStart - 1; i >= scanLimit; i--) {
+        const ch = content[i];
+        if (ch === ")") {
+            parenDepth++;
+        }
+        else if (ch === "(") {
+            if (parenDepth === 0) {
+                const prefix = content.slice(Math.max(0, i - 24), i);
+                if (/\b(?:cn|clsx|classNames|twMerge|cva)\s*$/.test(prefix)) {
+                    return true;
+                }
+                // Keep walking out of nested grouping parens (e.g. inside cva callbacks)
+            }
+            else {
+                parenDepth--;
+            }
+        }
+        else if (ch === ";" && parenDepth === 0) {
+            break;
+        }
+    }
+    return false;
 }
 /**
  * Checks whether a string literal is directly controlled by an intentional RTL/LTR ternary or logical-AND check.

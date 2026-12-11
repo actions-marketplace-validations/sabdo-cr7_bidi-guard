@@ -3,8 +3,12 @@ export type Severity = "error" | "warning" | "off";
 export type RuleId =
   | "tailwind-physical-class"
   | "css-physical-property"
+  | "jsx-inline-physical-style"
   | "bidi-directional-icon"
-  | "bidi-isolated-input";
+  | "bidi-over-mirrored-icon"
+  | "bidi-isolated-input"
+  | "bidi-arabic-letter-spacing"
+  | "bidi-trojan-source";
 
 export interface BiDiIssue {
   filePath: string;
@@ -64,7 +68,11 @@ export const DEFAULT_CONFIG: BiDiGuardConfig = {
   rules: {
     "tailwind-physical-class": "error",
     "css-physical-property": "error",
+    "jsx-inline-physical-style": "error",
     "bidi-directional-icon": "warning",
+    "bidi-over-mirrored-icon": "warning",
     "bidi-isolated-input": "warning",
+    "bidi-arabic-letter-spacing": "warning",
+    "bidi-trojan-source": "error",
   },
 };

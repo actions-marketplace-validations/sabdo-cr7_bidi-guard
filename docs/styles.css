@@ -35,6 +35,8 @@
   --syn-cmt: #8c959f;
   --syn-prop: #0550ae;
   --syn-num: #0550ae;
+  --scroll-thumb: rgba(113, 113, 122, 0.24);
+  --scroll-thumb-hover: rgba(113, 113, 122, 0.46);
 }
 
 /* Pure Neutral Carbon Dark (Zero Blue Tint) */
@@ -68,6 +70,36 @@
   --syn-cmt: #71717a;
   --syn-prop: #79c0ff;
   --syn-num: #d2a8ff;
+  --scroll-thumb: rgba(161, 161, 170, 0.2);
+  --scroll-thumb-hover: rgba(161, 161, 170, 0.42);
+}
+
+/* Refined Minimal Scrollbars (Dark & Light Adaptive) */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scroll-thumb) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: var(--scroll-thumb);
+  border-radius: 999px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--scroll-thumb-hover);
+}
+
+*::-webkit-scrollbar-corner {
+  background: transparent;
 }
 
 /* Circular Sphere Theme Transition (View Transitions API) */
@@ -275,10 +307,11 @@ html, body {
   transform: scale(0.92);
 }
 
-/* Main Split Workspace */
+/* Main Split Workspace (Resizable) */
 .workspace {
+  --split-left: 52%;
   display: grid;
-  grid-template-columns: 1.05fr 0.95fr;
+  grid-template-columns: minmax(240px, var(--split-left)) 1px minmax(240px, 1fr);
   flex: 1;
   min-height: 0;
   overflow: hidden;
@@ -288,11 +321,62 @@ html, body {
   display: flex;
   flex-direction: column;
   min-height: 0;
+  min-width: 0;
   background: var(--bg);
 }
 
 .editor-pane {
-  border-inline-end: 1px solid var(--border);
+  border-inline-end: 0;
+}
+
+/* Draggable Hairline Split Resizer */
+.pane-resizer {
+  position: relative;
+  width: 1px;
+  background: var(--border);
+  cursor: col-resize;
+  z-index: 20;
+  user-select: none;
+  touch-action: none;
+  transition: background 0.14s ease;
+}
+
+.pane-resizer::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -4px;
+  right: -4px;
+}
+
+.pane-resizer::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 3px;
+  height: 28px;
+  border-radius: 999px;
+  background: transparent;
+  transition: background 0.14s ease, height 0.14s ease;
+}
+
+.pane-resizer:hover,
+.pane-resizer.dragging {
+  background: var(--border-strong);
+}
+
+.pane-resizer:hover::after,
+.pane-resizer.dragging::after {
+  background: var(--ink-3);
+  height: 36px;
+}
+
+body.is-resizing {
+  cursor: col-resize !important;
+  user-select: none !important;
 }
 
 .pane-bar {
@@ -408,6 +492,12 @@ html, body {
   pointer-events: none;
   color: var(--ink);
   background: transparent;
+  overflow: hidden;
+  scrollbar-width: none;
+}
+
+.code-backdrop::-webkit-scrollbar {
+  display: none;
 }
 
 .code-backdrop code {
@@ -1071,6 +1161,10 @@ html, body {
   .workspace {
     grid-template-columns: 1fr;
     overflow: visible;
+  }
+
+  .pane-resizer {
+    display: none;
   }
 
   .editor-pane {

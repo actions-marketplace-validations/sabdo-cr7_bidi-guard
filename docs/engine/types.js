@@ -16,8 +16,12 @@ export const DEFAULT_CONFIG = {
     rules: {
         "tailwind-physical-class": "error",
         "css-physical-property": "error",
+        "jsx-inline-physical-style": "error",
         "bidi-directional-icon": "warning",
+        "bidi-over-mirrored-icon": "warning",
         "bidi-isolated-input": "warning",
+        "bidi-arabic-letter-spacing": "warning",
+        "bidi-trojan-source": "error",
     },
 };
 //# sourceMappingURL=types.js.map

@@ -92,7 +92,7 @@ export function formatSarif(summary: ScanSummary, cwd: string = process.cwd()): 
         tool: {
           driver: {
             name: "bidi-guard",
-            version: "1.1.0",
+            version: "1.2.0",
             informationUri: "https://github.com/sabdo-cr7/bidi-guard",
             rules: [
               {
@@ -104,12 +104,28 @@ export function formatSarif(summary: ScanSummary, cwd: string = process.cwd()): 
                 shortDescription: { text: "Physical CSS property should use CSS Logical Properties" },
               },
               {
+                id: "jsx-inline-physical-style",
+                shortDescription: { text: "Physical React inline style property breaks RTL layouts" },
+              },
+              {
                 id: "bidi-directional-icon",
                 shortDescription: { text: "Directional icon missing RTL mirror handling" },
               },
               {
+                id: "bidi-over-mirrored-icon",
+                shortDescription: { text: "Universal non-directional icon mistakenly mirrored in RTL" },
+              },
+              {
                 id: "bidi-isolated-input",
-                shortDescription: { text: "LTR-only input (tel/email/url) missing dir=\"ltr\"" },
+                shortDescription: { text: "LTR-only input (tel/email/url/numeric/OTP) missing dir=\"ltr\"" },
+              },
+              {
+                id: "bidi-arabic-letter-spacing",
+                shortDescription: { text: "Positive letter-spacing breaks cursive Arabic script connections" },
+              },
+              {
+                id: "bidi-trojan-source",
+                shortDescription: { text: "Hidden Unicode BiDi control character (CVE-2021-42574 Trojan Source)" },
               },
             ],
           },

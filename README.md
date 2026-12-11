@@ -68,10 +68,14 @@ npx bidi-guard fix ./src
 
 | Rule ID | Severity | Auto-Fix | What It Catches |
 |---|---|---|---|
-| `tailwind-physical-class` | `error` | Yes | Physical Tailwind utilities (`ml-*`, `mr-*`, `pl-*`, `pr-*`, `left-*`, `right-*`, `text-left`, `text-right`, `border-l/r`, `rounded-l/r/tl/tr/bl/br`, `float-left/right`, `scroll-ml/mr/pl/pr`) — preserves responsive, hover, negative (`-ml-2`), and important (`!pl-4`) prefixes. |
+| `tailwind-physical-class` | `error` | Yes | Physical Tailwind utilities (`ml-*`, `mr-*`, `pl-*`, `pr-*`, `left-*`, `right-*`, `text-left/right`, `border-l/r`, `rounded-l/r/tl/tr/bl/br`, `float-left/right`, `scroll-ml/mr/pl/pr`) including multi-line `cva()`/`cn()` calls, arbitrary values (`ml-[13px]`), and responsive/negative/`!` prefixes. |
 | `css-physical-property` | `error` | Yes | Physical CSS declarations (`margin-left`, `padding-right`, `border-left`, `border-top-left-radius`, `text-align: left/right`, `float: left/right`). |
+| `jsx-inline-physical-style` | `error` | Yes | Physical React inline styles (`style={{ marginLeft, paddingRight, borderTopLeftRadius, textAlign: "left" }}`) converted to camelCase CSS Logical Properties. |
+| `bidi-isolated-input` | `warning` | Yes | `<input>` with `type="tel/email/url"`, `inputMode="numeric"`, or `autoComplete="one-time-code/cc-number"` missing `dir="ltr"`. |
+| `bidi-arabic-letter-spacing` | `warning` | Yes | Positive letter-spacing (`tracking-wide/wider/widest`) that breaks cursive Arabic letter connections unless paired with `rtl:tracking-normal`. |
 | `bidi-directional-icon` | `warning` | Manual | Directional icons (`<ChevronLeft />`, `<ArrowRight />`, Iconify `arrow-left`) missing `rtl:rotate-180` or explicit RTL handling. |
-| `bidi-isolated-input` | `warning` | Manual | `<input type="tel" />`, `email`, or `url` missing `dir="ltr"`, preventing reversed phone numbers & emails in RTL locales. |
+| `bidi-over-mirrored-icon` | `warning` | Manual | Universal non-directional icons (`<Play />`, `<Check />`, `<Clock />`, `<Search />`) mistakenly mirrored with `rtl:rotate-180`. |
+| `bidi-trojan-source` | `error` | Yes | Hidden Unicode BiDi control characters (`U+202A–U+202E`, `U+2066–U+2069`, CVE-2021-42574 Trojan Source). |
 
 ---
 

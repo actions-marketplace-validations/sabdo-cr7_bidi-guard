@@ -168,6 +168,8 @@ const fixableCount = document.getElementById("fixableCount");
 const rtlPreviewFrame = document.getElementById("rtlPreviewFrame");
 const rtlStatePill = document.getElementById("rtlStatePill");
 const visualChecklist = document.getElementById("visualChecklist");
+const workspaceEl = document.querySelector(".workspace");
+const paneResizer = document.getElementById("paneResizer");
 
 let activePresetKey = "checkout";
 let currentIssues = [];
@@ -645,6 +647,47 @@ shareBtn.addEventListener("click", async () => {
 });
 
 themeToggle.addEventListener("click", toggleThemeWithSphere);
+
+// Draggable Split-Pane Resizer (Pointer Events + localStorage)
+function setSplitPercent(pct) {
+  const clamped = Math.min(76, Math.max(24, pct));
+  workspaceEl.style.setProperty("--split-left", `${clamped.toFixed(2)}%`);
+  localStorage.setItem("bidi-guard-split", clamped.toFixed(2));
+}
+
+const savedSplit = parseFloat(localStorage.getItem("bidi-guard-split") || "");
+if (!Number.isNaN(savedSplit)) {
+  setSplitPercent(savedSplit);
+}
+
+paneResizer.addEventListener("pointerdown", (e) => {
+  e.preventDefault();
+  paneResizer.setPointerCapture(e.pointerId);
+  paneResizer.classList.add("dragging");
+  document.body.classList.add("is-resizing");
+
+  const onMove = (ev) => {
+    const rect = workspaceEl.getBoundingClientRect();
+    if (rect.width <= 0) return;
+    const pct = ((ev.clientX - rect.left) / rect.width) * 100;
+    setSplitPercent(pct);
+  };
+
+  const onUp = (ev) => {
+    paneResizer.releasePointerCapture(ev.pointerId);
+    paneResizer.classList.remove("dragging");
+    document.body.classList.remove("is-resizing");
+    paneResizer.removeEventListener("pointermove", onMove);
+    paneResizer.removeEventListener("pointerup", onUp);
+    paneResizer.removeEventListener("pointercancel", onUp);
+  };
+
+  paneResizer.addEventListener("pointermove", onMove);
+  paneResizer.addEventListener("pointerup", onUp);
+  paneResizer.addEventListener("pointercancel", onUp);
+});
+
+paneResizer.addEventListener("dblclick", () => setSplitPercent(52));
 
 // Init (Crisp Light Mode by default)
 applyTheme(localStorage.getItem("bidi-guard-theme") || "light");
