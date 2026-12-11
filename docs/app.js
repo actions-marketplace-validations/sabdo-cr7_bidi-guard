@@ -13,8 +13,8 @@ import { cn } from "@/lib/utils";
 export function CheckoutCard({ isRTL }: { isRTL: boolean }) {
   return (
     <div className="relative rounded-l-xl border-l-4 pl-4 pr-6 text-left">
-      {/* Symmetric pairs are automatically ignored in v1.1 */}
-      <div className="absolute left-0 right-0 h-px bg-white/10" />
+      {/* Symmetric pairs are automatically ignored */}
+      <div className="absolute left-0 right-0 h-px bg-zinc-200" />
 
       <h3 className={cn("font-semibold ml-[13px] sm:mr-2")}>
         Instant Wallet Top-Up
@@ -22,7 +22,7 @@ export function CheckoutCard({ isRTL }: { isRTL: boolean }) {
 
       {/* Intentional RTL ternary is automatically skipped */}
       <p className={isRTL ? "text-right" : "text-left"}>
-        Confirm phone number before transfer
+        Verify number before transfer
       </p>
 
       <input
@@ -51,19 +51,17 @@ export function SmartFilter({ isRTL, active }: { isRTL: boolean; active: boolean
     <section
       className={\`relative ml-4 \${isRTL ? "text-right pr-10" : "text-left pl-10"} \${active ? "mr-2" : "mr-1"}\`}
     >
-      {/* Centered with left-1/2 + -translate-x-1/2 -> skipped as symmetric */}
+      {/* Horizontal centering pair -> ignored */}
       <div className="fixed left-1/2 -translate-x-1/2 top-4" />
 
-      {/* Arbitrary value + negative + important prefixes preserved cleanly */}
+      {/* Arbitrary value, negative, and important prefixes preserved */}
       <div className={cn("md:-left-[12px] !pl-3 hover:border-r-2 rounded-tr-xl")}>
-        {/* Already rtl:-scoped -> ignored */}
-        <span className="rtl:ml-4 ltr:text-left">Scoped safely</span>
+        <span className="rtl:ml-4 ltr:text-left">Already scoped</span>
       </div>
 
-      {/* Asymmetric padding -> caught! */}
+      {/* Asymmetric padding -> flagged */}
       <div className="pl-8 pr-9">Asymmetric spacing</div>
 
-      {/* Inline disable comment -> ignored */}
       // bidi-guard-disable-next-line
       <div className="text-left" dir="ltr">+213 555 00 00</div>
 
@@ -79,7 +77,7 @@ export function SmartFilter({ isRTL, active }: { isRTL: boolean; active: boolean
     code: `.checkout-panel {
   margin-left: 16px;
   padding-right: 12px;
-  border-left: 3px solid #38bdf8;
+  border-left: 3px solid #18181b;
   border-top-left-radius: 12px;
   border-bottom-right-radius: 8px;
   text-align: left;
@@ -102,7 +100,7 @@ import { cn } from "@/lib/utils";
 export function CleanRTL() {
   return (
     <div className="relative rounded-s-xl border-s-4 ps-4 pe-6 text-start">
-      <div className="absolute left-0 right-0 h-px bg-white/10" />
+      <div className="absolute left-0 right-0 h-px bg-zinc-200" />
 
       <h3 className={cn("font-semibold ms-[13px] sm:me-2")}>
         Instant Wallet Top-Up
@@ -130,19 +128,21 @@ const VISUAL_CHECKS = {
   broken: [
     { ok: false, html: `<code>text-left</code> pins Arabic headings to the left edge` },
     { ok: false, html: `<code>border-l-4</code> stays on the left instead of reading start` },
-    { ok: false, html: `<code>&lt;input type="tel"&gt;</code> without <code>dir="ltr"</code> scrambles <code>+213 555 01 99</code>` },
-    { ok: false, html: `<code>&lt;ArrowRight /&gt;</code> points backwards without <code>rtl:rotate-180</code>` },
+    { ok: false, html: `<code>type="tel"</code> without <code>dir="ltr"</code> scrambles <code>+213</code>` },
+    { ok: false, html: `<code>&lt;ArrowRight /&gt;</code> points backwards in RTL` },
   ],
   fixed: [
-    { ok: true, html: `<code>text-start</code> aligns Arabic naturally to the right edge` },
-    { ok: true, html: `<code>border-s-4</code> mirrors cleanly to inline-start` },
-    { ok: true, html: `<code>dir="ltr"</code> preserves phone number formatting in RTL` },
-    { ok: true, html: `<code>rtl:rotate-180</code> flips directional arrow to point forward` },
+    { ok: true, html: `<code>text-start</code> aligns Arabic naturally to inline-start` },
+    { ok: true, html: `<code>border-s-4</code> mirrors cleanly to the right edge` },
+    { ok: true, html: `<code>dir="ltr"</code> preserves phone number order in RTL` },
+    { ok: true, html: `<code>rtl:rotate-180</code> flips arrow to point forward` },
   ],
 };
 
-// DOM References
+// Elements
 const codeEditor = document.getElementById("codeEditor");
+const codeBackdrop = document.getElementById("codeBackdrop");
+const codeHighlight = document.getElementById("codeHighlight");
 const lineNumbers = document.getElementById("lineNumbers");
 const fileNameInput = document.getElementById("fileNameInput");
 const editorLineCount = document.getElementById("editorLineCount");
@@ -152,16 +152,14 @@ const diffOutput = document.getElementById("diffOutput");
 const diagCount = document.getElementById("diagCount");
 const diffCount = document.getElementById("diffCount");
 const fixAllBtn = document.getElementById("fixAllBtn");
-const fixAllLabel = document.getElementById("fixAllLabel");
 const resetBtn = document.getElementById("resetBtn");
 const copyCodeBtn = document.getElementById("copyCodeBtn");
 const copyNpxBtn = document.getElementById("copyNpxBtn");
 const copyNpxLabel = document.getElementById("copyNpxLabel");
 const shareBtn = document.getElementById("shareBtn");
-const shareLabel = document.getElementById("shareLabel");
 const themeToggle = document.getElementById("themeToggle");
-const themeIconSun = document.getElementById("themeIconSun");
-const themeIconMoon = document.getElementById("themeIconMoon");
+const iconSun = document.getElementById("iconSun");
+const iconMoon = document.getElementById("iconMoon");
 const healthFill = document.getElementById("healthFill");
 const healthValue = document.getElementById("healthValue");
 const errCount = document.getElementById("errCount");
@@ -197,25 +195,134 @@ function decodeBase64Utf8(b64) {
   return new TextDecoder().decode(bytes);
 }
 
+/**
+ * Tokenizes full source code into exact [start, end, className] syntax spans
+ * so quote/comment boundaries never break around squiggly error marks.
+ */
+function getSyntaxSpans(code, isCss) {
+  const spans = [];
+  const regex = isCss
+    ? /(\/\*[\s\S]*?\*\/)|(\b[a-z-]+(?=\s*:))|(\b\d+(?:\.\d+)?(?:px|rem|em|%|vh|vw)?\b|#[0-9a-fA-F]{3,8}\b)/g
+    : /(\{\/\*[\s\S]*?\*\/\}|\/\/[^\n]*)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`)|(<\/?[A-Za-z][A-Za-z0-9]*)|(\b(?:className|type|placeholder|dir)\b(?==))|(\b(?:import|export|from|function|return|const|let|var|if|else|boolean|string|number)\b)/g;
+
+  let m;
+  while ((m = regex.exec(code)) !== null) {
+    let cls = "";
+    if (isCss) {
+      if (m[1]) cls = "tok-cmt";
+      else if (m[2]) cls = "tok-prop";
+      else if (m[3]) cls = "tok-num";
+    } else {
+      if (m[1]) cls = "tok-cmt";
+      else if (m[2]) cls = "tok-str";
+      else if (m[3]) cls = "tok-tag";
+      else if (m[4]) cls = "tok-attr";
+      else if (m[5]) cls = "tok-kw";
+    }
+    if (cls) {
+      spans.push({ start: m.index, end: m.index + m[0].length, cls });
+    }
+  }
+  return spans;
+}
+
+/**
+ * Renders syntax-highlighted code with live wavy squiggles on exact issue offsets.
+ */
+function renderHighlightedCode(code, fileName, issues) {
+  const isCss = /\.(css|scss|sass|less)$/i.test(fileName);
+  const synSpans = getSyntaxSpans(code, isCss);
+
+  const issueSpans = [];
+  for (const issue of issues) {
+    let start = issue.startOffset;
+    let end = issue.endOffset;
+    if (typeof start !== "number" || typeof end !== "number") {
+      const lines = code.split("\n");
+      let lineStart = 0;
+      for (let i = 0; i < issue.line - 1 && i < lines.length; i++) {
+        lineStart += lines[i].length + 1;
+      }
+      start = lineStart + Math.max(0, (issue.column || 1) - 1);
+      end = Math.min(code.length, start + (issue.match ? issue.match.length : 1));
+    }
+    if (start >= 0 && end > start && end <= code.length) {
+      issueSpans.push({ start, end, cls: issue.severity === "error" ? "sq-err" : "sq-warn" });
+    }
+  }
+
+  // Collect all unique boundary points and emit clean merged spans
+  const points = new Set([0, code.length]);
+  for (const s of synSpans) {
+    points.add(s.start);
+    points.add(s.end);
+  }
+  for (const s of issueSpans) {
+    points.add(s.start);
+    points.add(s.end);
+  }
+
+  const sorted = Array.from(points).sort((a, b) => a - b);
+  let synIdx = 0;
+  let issIdx = 0;
+  issueSpans.sort((a, b) => a.start - b.start);
+
+  let html = "";
+  for (let i = 0; i < sorted.length - 1; i++) {
+    const a = sorted[i];
+    const b = sorted[i + 1];
+    if (b <= a) continue;
+
+    while (synIdx < synSpans.length && synSpans[synIdx].end <= a) synIdx++;
+    while (issIdx < issueSpans.length && issueSpans[issIdx].end <= a) issIdx++;
+
+    const syn = synIdx < synSpans.length && synSpans[synIdx].start <= a && synSpans[synIdx].end >= b
+      ? synSpans[synIdx].cls
+      : "";
+    const iss = issIdx < issueSpans.length && issueSpans[issIdx].start <= a && issueSpans[issIdx].end >= b
+      ? issueSpans[issIdx].cls
+      : "";
+
+    const chunk = escapeHtml(code.slice(a, b));
+    if (syn && iss) {
+      html += `<mark class="${iss}"><span class="${syn}">${chunk}</span></mark>`;
+    } else if (iss) {
+      html += `<mark class="${iss}">${chunk}</mark>`;
+    } else if (syn) {
+      html += `<span class="${syn}">${chunk}</span>`;
+    } else {
+      html += chunk;
+    }
+  }
+
+  codeHighlight.innerHTML = html + "\n";
+}
+
 function updateGutter(code, issues) {
   const lines = code.split("\n");
   editorLineCount.textContent = `${lines.length} ${lines.length === 1 ? "line" : "lines"}`;
 
-  const lineSeverity = new Map();
+  const lineSev = new Map();
   for (const issue of issues) {
-    const prev = lineSeverity.get(issue.line);
+    const prev = lineSev.get(issue.line);
     if (issue.severity === "error" || !prev) {
-      lineSeverity.set(issue.line, issue.severity);
+      lineSev.set(issue.line, issue.severity);
     }
   }
 
-  const parts = [];
+  const out = [];
   for (let i = 1; i <= lines.length; i++) {
-    const sev = lineSeverity.get(i);
+    const sev = lineSev.get(i);
     const cls = sev === "error" ? "gutter-line has-err" : sev === "warning" ? "gutter-line has-warn" : "gutter-line";
-    parts.push(`<span class="${cls}">${i}</span>`);
+    out.push(`<span class="${cls}">${i}</span>`);
   }
-  lineNumbers.innerHTML = parts.join("");
+  lineNumbers.innerHTML = out.join("");
+}
+
+function syncScroll() {
+  codeBackdrop.scrollTop = codeEditor.scrollTop;
+  codeBackdrop.scrollLeft = codeEditor.scrollLeft;
+  lineNumbers.scrollTop = codeEditor.scrollTop;
 }
 
 function jumpToIssue(issue) {
@@ -231,9 +338,9 @@ function jumpToIssue(issue) {
     const colOffset = Math.max(0, (issue.column || 1) - 1);
     codeEditor.setSelectionRange(offset + colOffset, offset + colOffset + (issue.match?.length || 1));
   }
-  const lineHeight = 21.12;
+  const lineHeight = 21.76;
   codeEditor.scrollTop = Math.max(0, (issue.line - 5) * lineHeight);
-  lineNumbers.scrollTop = codeEditor.scrollTop;
+  syncScroll();
 }
 
 function applySingleFix(issue) {
@@ -249,9 +356,9 @@ function applySingleFix(issue) {
 function renderDiagnostics(issues) {
   if (issues.length === 0) {
     diagnosticsList.innerHTML = `
-      <div class="empty-state">
-        <h3>100 / 100 — RTL &amp; BiDi Clean</h3>
-        <p>No physical utilities, unmirrored directional icons, or unisolated inputs detected.</p>
+      <div class="clean-state">
+        <h3>No RTL or BiDi issues</h3>
+        <p>All Tailwind utilities, CSS properties, directional icons, and inputs look clean.</p>
       </div>
     `;
     return;
@@ -259,44 +366,46 @@ function renderDiagnostics(issues) {
 
   diagnosticsList.innerHTML = "";
   for (const issue of issues) {
-    const card = document.createElement("div");
-    card.className = "diag-card";
-    card.addEventListener("click", () => jumpToIssue(issue));
+    const row = document.createElement("div");
+    row.className = "problem-row";
+    row.addEventListener("click", () => jumpToIssue(issue));
 
-    const sevClass = issue.severity === "error" ? "sev-error" : "sev-warning";
-    const transformHtml = issue.suggestion
-      ? `<div class="transform-pill">
-           <span class="token-old">${escapeHtml(issue.match)}</span>
-           <span class="token-arrow">&rarr;</span>
-           <span class="token-new">${escapeHtml(issue.suggestion)}</span>
+    const dotCls = issue.severity === "error" ? "err" : "warn";
+    const previewHtml = issue.suggestion
+      ? `<div class="problem-fix-preview">
+           <span class="tok-old">${escapeHtml(issue.match)}</span>
+           <span class="tok-arr">&rarr;</span>
+           <span class="tok-new">${escapeHtml(issue.suggestion)}</span>
          </div>`
       : "";
 
-    card.innerHTML = `
-      <div class="diag-main">
-        <div class="diag-meta-row">
-          <span class="sev-badge ${sevClass}">${issue.severity}</span>
-          <span class="loc-badge">${issue.line}:${issue.column}</span>
-          <span class="rule-badge">${escapeHtml(issue.ruleId)}</span>
+    row.innerHTML = `
+      <div class="problem-left">
+        <span class="sev-indicator ${dotCls}"></span>
+        <div class="problem-content">
+          <div class="problem-top">
+            <span class="problem-rule">${escapeHtml(issue.ruleId)}</span>
+            <span class="problem-loc">${issue.line}:${issue.column}</span>
+          </div>
+          <p class="problem-msg">${escapeHtml(issue.message)}</p>
+          ${previewHtml}
         </div>
-        <p class="diag-msg">${escapeHtml(issue.message)}</p>
-        ${transformHtml}
       </div>
     `;
 
     if (issue.fixable) {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "fix-one-btn";
+      btn.className = "row-fix-btn";
       btn.textContent = "Fix";
       btn.addEventListener("click", (e) => {
         e.stopPropagation();
         applySingleFix(issue);
       });
-      card.appendChild(btn);
+      row.appendChild(btn);
     }
 
-    diagnosticsList.appendChild(card);
+    diagnosticsList.appendChild(row);
   }
 }
 
@@ -306,9 +415,9 @@ function renderDiff(original, issues) {
 
   if (fixedCount === 0) {
     diffOutput.innerHTML = `
-      <div class="empty-state">
-        <h3>No pending auto-fixes</h3>
-        <p>All auto-fixable Tailwind and CSS rules are already using logical properties.</p>
+      <div class="clean-state">
+        <h3>No changes needed</h3>
+        <p>All auto-fixable utilities are already using logical properties.</p>
       </div>
     `;
     return;
@@ -321,18 +430,12 @@ function renderDiff(original, issues) {
   for (let i = 0; i < origLines.length; i++) {
     const before = origLines[i];
     const after = fixedLines[i];
-    const lineNum = i + 1;
+    const n = i + 1;
     if (before !== after) {
-      rows.push(
-        `<div class="diff-line diff-del"><span class="diff-line-num">${lineNum}</span><span class="diff-line-sign">-</span><span>${escapeHtml(before)}</span></div>`
-      );
-      rows.push(
-        `<div class="diff-line diff-add"><span class="diff-line-num">${lineNum}</span><span class="diff-line-sign">+</span><span>${escapeHtml(after)}</span></div>`
-      );
+      rows.push(`<div class="diff-row diff-del"><span class="diff-ln">${n}</span><span class="diff-sign">-</span><span>${escapeHtml(before)}</span></div>`);
+      rows.push(`<div class="diff-row diff-add"><span class="diff-ln">${n}</span><span class="diff-sign">+</span><span>${escapeHtml(after)}</span></div>`);
     } else {
-      rows.push(
-        `<div class="diff-line diff-ctx"><span class="diff-line-num">${lineNum}</span><span class="diff-line-sign"> </span><span>${escapeHtml(before)}</span></div>`
-      );
+      rows.push(`<div class="diff-row diff-ctx"><span class="diff-ln">${n}</span><span class="diff-sign"> </span><span>${escapeHtml(before)}</span></div>`);
     }
   }
 
@@ -360,14 +463,15 @@ function runScan() {
   warnCount.textContent = String(warnings);
   fixableCount.textContent = String(fixable);
 
-  healthValue.textContent = `${score} / 100`;
+  healthValue.textContent = `${score}`;
   healthFill.style.width = `${score}%`;
   healthFill.style.backgroundColor =
     score >= 85 ? "var(--ok)" : score >= 50 ? "var(--warn)" : "var(--err)";
 
   fixAllBtn.disabled = fixable === 0;
-  fixAllLabel.textContent = fixable > 0 ? `Auto-Fix All (${fixable})` : "All Fixed";
+  fixAllBtn.textContent = fixable > 0 ? `Fix ${fixable} ${fixable === 1 ? "issue" : "issues"}` : "Clean";
 
+  renderHighlightedCode(code, fileName, issues);
   updateGutter(code, issues);
   renderDiagnostics(issues);
   renderDiff(code, issues);
@@ -380,27 +484,28 @@ function loadPreset(key) {
   fileNameInput.value = preset.fileName;
   codeEditor.value = preset.code;
 
-  document.querySelectorAll(".preset-btn").forEach((btn) => {
+  document.querySelectorAll(".file-tab").forEach((btn) => {
     btn.classList.toggle("active", btn.dataset.preset === key);
   });
 
   runScan();
+  syncScroll();
 }
 
 function setVisualMode(mode) {
   const isFixed = mode === "fixed";
   rtlPreviewFrame.dataset.state = isFixed ? "fixed" : "broken";
-  rtlStatePill.textContent = isFixed ? "RTL-Safe" : "4 RTL Bugs";
-  rtlStatePill.className = `state-pill ${isFixed ? "state-fixed" : "state-broken"}`;
+  rtlStatePill.textContent = isFixed ? "RTL-safe" : "4 issues";
+  rtlStatePill.className = `state-text ${isFixed ? "state-ok" : "state-err"}`;
 
-  document.querySelectorAll(".seg-btn").forEach((btn) => {
+  document.querySelectorAll(".mode-btn").forEach((btn) => {
     btn.classList.toggle("active", btn.dataset.visualMode === mode);
   });
 
   visualChecklist.innerHTML = VISUAL_CHECKS[mode]
     .map(
       (item) =>
-        `<li><span class="dot ${item.ok ? "dot-fix" : "dot-err"}" style="background:${item.ok ? "var(--ok)" : "var(--err)"}"></span><span>${item.html}</span></li>`
+        `<li><span class="s-dot" style="margin-top:5px;flex-shrink:0;background:${item.ok ? "var(--ok)" : "var(--err)"}"></span><span>${item.html}</span></li>`
     )
     .join("");
 }
@@ -408,15 +513,55 @@ function setVisualMode(mode) {
 function applyTheme(theme) {
   document.documentElement.setAttribute("data-theme", theme);
   localStorage.setItem("bidi-guard-theme", theme);
-  themeIconSun.classList.toggle("hidden", theme === "light");
-  themeIconMoon.classList.toggle("hidden", theme === "dark");
+  iconSun.classList.toggle("hidden", theme === "light");
+  iconMoon.classList.toggle("hidden", theme === "dark");
+}
+
+/**
+ * Expanding circular sphere theme transition originating from the toggle button center.
+ */
+function toggleThemeWithSphere(event) {
+  const current = document.documentElement.getAttribute("data-theme") || "light";
+  const next = current === "light" ? "dark" : "light";
+
+  const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!document.startViewTransition || prefersReduced) {
+    applyTheme(next);
+    return;
+  }
+
+  const rect = themeToggle.getBoundingClientRect();
+  const x = event.clientX || rect.left + rect.width / 2;
+  const y = event.clientY || rect.top + rect.height / 2;
+  const endRadius = Math.hypot(
+    Math.max(x, window.innerWidth - x),
+    Math.max(y, window.innerHeight - y)
+  );
+
+  const transition = document.startViewTransition(() => {
+    applyTheme(next);
+  });
+
+  transition.ready.then(() => {
+    document.documentElement.animate(
+      {
+        clipPath: [
+          `circle(0px at ${x}px ${y}px)`,
+          `circle(${endRadius}px at ${x}px ${y}px)`,
+        ],
+      },
+      {
+        duration: 540,
+        easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+        pseudoElement: "::view-transition-new(root)",
+      }
+    );
+  });
 }
 
 // Event Listeners
 codeEditor.addEventListener("input", runScan);
-codeEditor.addEventListener("scroll", () => {
-  lineNumbers.scrollTop = codeEditor.scrollTop;
-});
+codeEditor.addEventListener("scroll", syncScroll);
 
 codeEditor.addEventListener("keydown", (e) => {
   if (e.key === "Tab") {
@@ -431,25 +576,25 @@ codeEditor.addEventListener("keydown", (e) => {
 
 fileNameInput.addEventListener("input", runScan);
 
-document.querySelectorAll(".preset-btn").forEach((btn) => {
+document.querySelectorAll(".file-tab").forEach((btn) => {
   btn.addEventListener("click", () => loadPreset(btn.dataset.preset));
 });
 
-document.querySelectorAll(".tab-btn").forEach((btn) => {
+document.querySelectorAll(".view-tab").forEach((btn) => {
   btn.addEventListener("click", () => {
     const target = btn.dataset.tab;
-    document.querySelectorAll(".tab-btn").forEach((b) => {
+    document.querySelectorAll(".view-tab").forEach((b) => {
       const active = b.dataset.tab === target;
       b.classList.toggle("active", active);
       b.setAttribute("aria-selected", String(active));
     });
-    document.querySelectorAll(".tab-panel").forEach((p) => {
+    document.querySelectorAll(".panel").forEach((p) => {
       p.classList.toggle("active", p.id === `panel-${target}`);
     });
   });
 });
 
-document.querySelectorAll(".seg-btn").forEach((btn) => {
+document.querySelectorAll(".mode-btn").forEach((btn) => {
   btn.addEventListener("click", () => setVisualMode(btn.dataset.visualMode));
 });
 
@@ -467,9 +612,9 @@ copyCodeBtn.addEventListener("click", async () => {
   try {
     await navigator.clipboard.writeText(codeEditor.value);
     copyCodeBtn.textContent = "Copied";
-    setTimeout(() => (copyCodeBtn.textContent = "Copy Code"), 1400);
+    setTimeout(() => (copyCodeBtn.textContent = "Copy"), 1300);
   } catch {
-    copyCodeBtn.textContent = "Copy failed";
+    copyCodeBtn.textContent = "Failed";
   }
 });
 
@@ -477,7 +622,7 @@ copyNpxBtn.addEventListener("click", async () => {
   try {
     await navigator.clipboard.writeText("npx bidi-guard scan ./src");
     copyNpxLabel.textContent = "Copied";
-    setTimeout(() => (copyNpxLabel.textContent = "Copy"), 1400);
+    setTimeout(() => (copyNpxLabel.textContent = "Copy"), 1300);
   } catch {
     copyNpxLabel.textContent = "Error";
   }
@@ -491,24 +636,20 @@ shareBtn.addEventListener("click", async () => {
   window.history.replaceState(null, "", `#${params.toString()}`);
   try {
     await navigator.clipboard.writeText(url);
-    shareLabel.textContent = "Link Copied";
-    setTimeout(() => (shareLabel.textContent = "Share"), 1600);
+    shareBtn.textContent = "Copied link";
+    setTimeout(() => (shareBtn.textContent = "Share"), 1500);
   } catch {
-    shareLabel.textContent = "Updated URL";
-    setTimeout(() => (shareLabel.textContent = "Share"), 1600);
+    shareBtn.textContent = "Updated";
+    setTimeout(() => (shareBtn.textContent = "Share"), 1500);
   }
 });
 
-themeToggle.addEventListener("click", () => {
-  const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
-  applyTheme(next);
-});
+themeToggle.addEventListener("click", toggleThemeWithSphere);
 
-// Initialize
-applyTheme(localStorage.getItem("bidi-guard-theme") || "dark");
+// Init (Crisp Light Mode by default)
+applyTheme(localStorage.getItem("bidi-guard-theme") || "light");
 setVisualMode("broken");
 
-// Load shared URL snippet if present, otherwise load default preset
 const hash = window.location.hash.slice(1);
 if (hash) {
   try {
@@ -518,7 +659,7 @@ if (hash) {
     if (sharedCode) {
       fileNameInput.value = sharedFile || "Snippet.tsx";
       codeEditor.value = decodeBase64Utf8(sharedCode);
-      document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("active"));
+      document.querySelectorAll(".file-tab").forEach((b) => b.classList.remove("active"));
       runScan();
     } else {
       loadPreset("checkout");
