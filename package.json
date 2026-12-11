@@ -52,6 +52,7 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
+    "build:playground": "npm run build && node -e \"const fs=require('fs'),p=require('path');fs.mkdirSync('docs/engine/rules',{recursive:true});for(const f of ['browser.js','types.js']){fs.copyFileSync(p.join('dist',f),p.join('docs/engine',f));}for(const f of fs.readdirSync('dist/rules')){if(f.endsWith('.js'))fs.copyFileSync(p.join('dist/rules',f),p.join('docs/engine/rules',f));}\"",
     "test": "vitest run",
     "test:watch": "vitest",
     "lint": "tsc --noEmit",

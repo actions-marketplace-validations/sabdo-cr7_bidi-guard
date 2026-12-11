@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>bidi-guard Playground — RTL &amp; BiDi Linter and Auto-Fixer</title>
+  <meta name="description" content="Try bidi-guard live in your browser. Zero-dependency RTL &amp; BiDi linter and surgical auto-fixer for Tailwind CSS, React, Next.js, Vue, and CSS Logical Properties." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <a href="https://github.com/sabdo-cr7/bidi-guard" target="_blank" rel="noopener noreferrer" class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              <path d="m9 12 2 2 4-4"/>
+            </svg>
+          </span>
+          <span class="brand-name">bidi-guard</span>
+          <span class="version-pill">v1.1.0</span>
+        </a>
+        <span class="topbar-divider" aria-hidden="true"></span>
+        <span class="topbar-subtitle">Live RTL &amp; BiDi Playground</span>
+      </div>
+
+      <div class="topbar-right">
+        <button id="copyNpxBtn" class="cmd-chip" type="button" title="Copy CLI command">
+          <span class="cmd-prompt">$</span>
+          <code>npx bidi-guard scan ./src</code>
+          <span class="cmd-copy-label" id="copyNpxLabel">Copy</span>
+        </button>
+
+        <button id="shareBtn" class="icon-btn" type="button" title="Copy shareable playground link">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+          </svg>
+          <span id="shareLabel">Share</span>
+        </button>
+
+        <button id="themeToggle" class="icon-btn icon-only" type="button" aria-label="Toggle light/dark theme" title="Toggle theme">
+          <svg id="themeIconSun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <svg id="themeIconMoon" class="hidden" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+          </svg>
+        </button>
+
+        <a href="https://github.com/sabdo-cr7/bidi-guard" target="_blank" rel="noopener noreferrer" class="github-cta">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"/>
+          </svg>
+          <span>Star on GitHub</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Secondary Control Strip -->
+    <div class="subbar">
+      <div class="presets-group" role="tablist" aria-label="Code examples">
+        <span class="subbar-label">Examples</span>
+        <button class="preset-btn active" data-preset="checkout" type="button">CheckoutCard.tsx</button>
+        <button class="preset-btn" data-preset="edgecases" type="button">SmartFilter.tsx</button>
+        <button class="preset-btn" data-preset="css" type="button">panel.css</button>
+        <button class="preset-btn" data-preset="clean" type="button">CleanRTL.tsx</button>
+      </div>
+
+      <div class="actions-group">
+        <div class="file-mode-select">
+          <label for="fileNameInput" class="sr-only">Virtual filename</label>
+          <input id="fileNameInput" type="text" value="CheckoutCard.tsx" spellcheck="false" aria-label="Filename" />
+        </div>
+        <button id="resetBtn" class="btn-secondary" type="button">Reset</button>
+        <button id="copyCodeBtn" class="btn-secondary" type="button">Copy Code</button>
+        <button id="fixAllBtn" class="btn-primary" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>
+          </svg>
+          <span id="fixAllLabel">Auto-Fix All</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Split Workspace -->
+    <main class="workspace">
+      <!-- Left Pane: Source Editor -->
+      <section class="pane editor-pane" aria-label="Source code editor">
+        <div class="pane-header">
+          <div class="pane-title">
+            <span class="dot dot-neutral"></span>
+            <span>Source Input</span>
+            <span class="pane-meta" id="editorLineCount">0 lines</span>
+          </div>
+          <span class="latency-badge" id="latencyBadge">0.0 ms</span>
+        </div>
+
+        <div class="editor-container">
+          <div class="gutter" id="lineNumbers" aria-hidden="true"></div>
+          <textarea
+            id="codeEditor"
+            class="code-input"
+            spellcheck="false"
+            autocapitalize="off"
+            autocomplete="off"
+            autocorrect="off"
+            aria-label="Paste React, Tailwind, Vue, or CSS code to scan"
+          ></textarea>
+        </div>
+      </section>
+
+      <!-- Right Pane: Inspector -->
+      <section class="pane inspector-pane" aria-label="Analysis and preview">
+        <div class="pane-header tabs-header">
+          <div class="inspector-tabs" role="tablist">
+            <button class="tab-btn active" data-tab="diagnostics" role="tab" aria-selected="true" type="button">
+              Diagnostics
+              <span class="tab-count" id="diagCount">0</span>
+            </button>
+            <button class="tab-btn" data-tab="diff" role="tab" aria-selected="false" type="button">
+              Surgical Diff
+              <span class="tab-count" id="diffCount">0</span>
+            </button>
+            <button class="tab-btn" data-tab="visual" role="tab" aria-selected="false" type="button">
+              RTL Visual Demo
+            </button>
+          </div>
+        </div>
+
+        <!-- Tab 1: Diagnostics -->
+        <div class="tab-panel active" id="panel-diagnostics" role="tabpanel">
+          <div id="diagnosticsList" class="diagnostics-list"></div>
+        </div>
+
+        <!-- Tab 2: Surgical Diff -->
+        <div class="tab-panel" id="panel-diff" role="tabpanel">
+          <div class="diff-banner">
+            <span>Byte-for-byte surgical splice — surrounding JSX, quotes, and indentation remain untouched.</span>
+          </div>
+          <div id="diffOutput" class="diff-output"></div>
+        </div>
+
+        <!-- Tab 3: Visual RTL Demo -->
+        <div class="tab-panel" id="panel-visual" role="tabpanel">
+          <div class="visual-wrap">
+            <div class="visual-toolbar">
+              <p class="visual-caption">
+                See why physical utilities break Arabic layouts and how logical CSS properties fix them automatically.
+              </p>
+              <div class="segmented" role="group" aria-label="Preview mode">
+                <button class="seg-btn active" data-visual-mode="broken" type="button">Before (Physical)</button>
+                <button class="seg-btn" data-visual-mode="fixed" type="button">After (bidi-guard)</button>
+              </div>
+            </div>
+
+            <div class="visual-grid">
+              <!-- LTR Reference -->
+              <div class="preview-frame">
+                <div class="preview-frame-head">
+                  <span class="lang-tag">dir="ltr"</span>
+                  <span class="lang-name">English (Reference)</span>
+                </div>
+                <div class="demo-card" dir="ltr">
+                  <div class="demo-card-top">
+                    <div class="demo-badge-row">
+                      <span class="demo-accent-bar"></span>
+                      <div>
+                        <div class="demo-title">Instant Wallet Top-Up</div>
+                        <div class="demo-sub">Confirm phone number before transfer</div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="demo-field">
+                    <span class="demo-field-label">Phone Number</span>
+                    <div class="demo-input-box" dir="ltr">+213 555 01 99</div>
+                  </div>
+                  <button class="demo-cta" type="button">
+                    <span>Continue to Payment</span>
+                    <svg class="demo-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- RTL Live Comparison -->
+              <div class="preview-frame" id="rtlPreviewFrame" data-state="broken">
+                <div class="preview-frame-head">
+                  <span class="lang-tag">dir="rtl"</span>
+                  <span class="lang-name">Arabic (العربية)</span>
+                  <span class="state-pill state-broken" id="rtlStatePill">4 RTL Bugs</span>
+                </div>
+                <div class="demo-card demo-card-ar" dir="rtl">
+                  <div class="demo-card-top">
+                    <div class="demo-badge-row" id="demoAccentRow">
+                      <span class="demo-accent-bar"></span>
+                      <div class="demo-text-block" id="demoTextBlock">
+                        <div class="demo-title">شحن الرصيد الفوري</div>
+                        <div class="demo-sub">تأكد من رقم الهاتف قبل إتمام العملية</div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="demo-field">
+                    <span class="demo-field-label" id="demoFieldLabel">رقم الهاتف</span>
+                    <div class="demo-input-box" id="demoPhoneBox" dir="rtl">+213 555 01 99</div>
+                  </div>
+                  <button class="demo-cta" type="button">
+                    <span>المتابعة للدفع</span>
+                    <svg class="demo-arrow" id="demoRtlArrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+                    </svg>
+                  </button>
+                </div>
+
+                <ul class="visual-checklist" id="visualChecklist"></ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Health & Telemetry Bar -->
+    <footer class="statusbar">
+      <div class="status-left">
+        <div class="health-group">
+          <span class="health-label">BiDi Health Score</span>
+          <div class="health-track" aria-hidden="true">
+            <div class="health-fill" id="healthFill"></div>
+          </div>
+          <strong class="health-value" id="healthValue">100 / 100</strong>
+        </div>
+
+        <span class="status-sep" aria-hidden="true"></span>
+
+        <div class="counts-group">
+          <span class="count-item count-err"><span class="dot dot-err"></span><span id="errCount">0</span> errors</span>
+          <span class="count-item count-warn"><span class="dot dot-warn"></span><span id="warnCount">0</span> warnings</span>
+          <span class="count-item count-fix"><span class="dot dot-fix"></span><span id="fixableCount">0</span> auto-fixable</span>
+        </div>
+      </div>
+
+      <div class="status-right">
+        <span>0 runtime dependencies</span>
+        <span class="status-sep" aria-hidden="true"></span>
+        <span>Built by <a href="https://github.com/sabdo-cr7" target="_blank" rel="noopener noreferrer">Sofiane Abdelouahab</a></span>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
